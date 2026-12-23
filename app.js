@@ -9,3 +9,10 @@ const KEY='book-library-v1';let books=JSON.parse(localStorage.getItem(KEY)||'[]'
   document.querySelector('#export-books').addEventListener('click',()=>{const rows=[['Title','Author','Status'],...books.map(b=>[b.title,b.author,b.status])];const csv=rows.map(row=>row.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');const url=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));const a=document.createElement('a');a.href=url;a.download='my-book-library.csv';a.click();URL.revokeObjectURL(url);});
   render();
 })();
+(function(){
+ const bar=document.createElement('div');bar.className='backup-tools';bar.innerHTML='<button type="button" id="backup-json">Download JSON backup</button><button type="button" id="restore-json">Restore JSON backup</button><input id="backup-file" type="file" accept="application/json" hidden>';document.querySelector('.library-tools').append(bar);
+ const css=document.createElement('style');css.textContent='.backup-tools{display:flex;gap:8px;flex-wrap:wrap}.backup-tools button{font:inherit}@media(max-width:520px){.backup-tools button{width:100%}}';document.head.append(css);
+ document.querySelector('#backup-json').addEventListener('click',()=>{const blob=new Blob([JSON.stringify(books,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='book-library-backup.json';a.click();URL.revokeObjectURL(url);});
+ const file=document.querySelector('#backup-file');document.querySelector('#restore-json').addEventListener('click',()=>file.click());
+ file.addEventListener('change',async()=>{const selected=file.files[0];if(!selected)return;try{const data=JSON.parse(await selected.text());if(!Array.isArray(data)||!data.every(b=>b&&typeof b.title==='string'&&typeof b.author==='string'&&typeof b.status==='string'))throw Error('Invalid library backup format.');books=data.map((b,i)=>({...b,id:Number(b.id)||Date.now()+i}));save();alert('Library backup restored.');}catch(e){alert(e.message||'Could not read this backup.');}file.value='';});
+})();
