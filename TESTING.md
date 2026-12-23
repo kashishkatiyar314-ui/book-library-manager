@@ -12,3 +12,9 @@
 
 ## Data note
 The library is stored in localStorage. Keep a JSON backup before clearing browser data.
+
+## Verify book sorting
+
+- Add books with different titles and authors.
+- Choose **Title A–Z** and **Author A–Z** and confirm the visible cards reorder.
+- Change the search or status filter and confirm sorting still applies to the visible results.
