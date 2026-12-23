@@ -16,3 +16,12 @@ const KEY='book-library-v1';let books=JSON.parse(localStorage.getItem(KEY)||'[]'
  const file=document.querySelector('#backup-file');document.querySelector('#restore-json').addEventListener('click',()=>file.click());
  file.addEventListener('change',async()=>{const selected=file.files[0];if(!selected)return;try{const data=JSON.parse(await selected.text());if(!Array.isArray(data)||!data.every(b=>b&&typeof b.title==='string'&&typeof b.author==='string'&&typeof b.status==='string'))throw Error('Invalid library backup format.');books=data.map((b,i)=>({...b,id:Number(b.id)||Date.now()+i}));save();alert('Library backup restored.');}catch(e){alert(e.message||'Could not read this backup.');}file.value='';});
 })();
+
+(function(){
+ const control=document.createElement('label');control.className='sort-control';control.innerHTML='Sort books <select id="book-sort"><option value="newest">Recently added</option><option value="title">Title A–Z</option><option value="author">Author A–Z</option></select>';
+ document.querySelector('#search').insertAdjacentElement('afterend',control);
+ const css=document.createElement('style');css.textContent='.sort-control{display:inline-flex;align-items:center;gap:8px;margin:10px 0;color:inherit}.sort-control select{padding:8px;border-radius:8px}';document.head.append(css);
+ const select=control.querySelector('select'),previous=render;
+ render=function(){previous();const cards=[...grid.querySelectorAll('.book')],mode=select.value;cards.sort((a,b)=>{const x=a.querySelector('h3').textContent,y=b.querySelector('h3').textContent;if(mode==='title')return x.localeCompare(y);if(mode==='author')return a.querySelector('p').textContent.localeCompare(b.querySelector('p').textContent);return books.findIndex(v=>String(v.id)===a.querySelector('[data-remove]').dataset.remove)-books.findIndex(v=>String(v.id)===b.querySelector('[data-remove]').dataset.remove);}).forEach(card=>grid.append(card));};
+ select.addEventListener('change',render);render();
+})();
